@@ -16,6 +16,8 @@ agent-skills/
 ├── templates/
 │   └── skill-template/          # 新建 Skill 模板（放在 skills/ 之外，避免被加载器误扫描）
 │       └── SKILL.md
+├── rules/
+│   └── AGENTS.md                # 全局常驻规则（随 Plugin 启用后每轮对话自动生效）
 └── skills/                      # 正式生效的个人 Skills
     └── shared-linux-env/        # 在共用 root 的共享 Linux 服务器搭建配置隔离的个人开发环境
         ├── SKILL.md
@@ -84,6 +86,6 @@ chmod +x install.sh
 
 ---
 
-## 可选扩展
+## 常驻规则 (`rules/AGENTS.md`)
 
-未来如果需要**全局常驻生效的个人规范**（而非按需触发的 Skill），可在仓库根目录新增 `rules/AGENTS.md`（纯 Markdown，无需 frontmatter）；当以 Plugin 形式启用时会自动生效。
+跨任务始终需要遵守的硬性约束统一维护在 [rules/AGENTS.md](./rules/AGENTS.md)（纯 Markdown，无 frontmatter）。当仓库以 Antigravity Plugin 形式启用时，该文件会在每轮对话自动生效。

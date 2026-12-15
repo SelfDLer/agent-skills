@@ -1,0 +1,29 @@
+# Secrets & local overrides (never commit credentials)
+.env
+.env.*
+*.local
+*.secret
+*.key
+*.pem
+*_rsa
+*_ed25519
+local/
+private/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Python / Node / Script caches
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+*.log
+*.tmp

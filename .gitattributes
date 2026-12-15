@@ -1,0 +1,8 @@
+* text=auto
+
+# Keep Unix scripts and Linux templates strictly LF
+*.sh text eol=lf
+*.tmpl text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.ps1 text eol=crlf

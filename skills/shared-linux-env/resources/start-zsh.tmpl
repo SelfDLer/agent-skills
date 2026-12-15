@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Personal isolated Zsh entry point.
+# Render placeholders ({{WORK_DIR}}, {{ZSH_BIN}}) during deployment.
+# Do NOT use `exec` to replace the parent shell so exiting restores the parent shell untouched.
+
+set -euo pipefail
+
+WORK_DIR="{{WORK_DIR}}"
+ZSH_BIN="{{ZSH_BIN}}"
+
+if [[ ! -x "${ZSH_BIN}" ]]; then
+  echo "[start-zsh] Error: Zsh binary not found or not executable: ${ZSH_BIN}" >&2
+  exit 1
+fi
+
+# Preserve original system PATH while prioritizing personal bin directories
+PERSONAL_PATH="${WORK_DIR}/.local/bin:${PATH}"
+
+# Launch an isolated Zsh child process without mutating the parent shell environment
+env \
+  WORK_ROOT="${WORK_DIR}" \
+  HOME="${WORK_DIR}" \
+  ZDOTDIR="${WORK_DIR}/.config/zsh" \
+  XDG_CONFIG_HOME="${WORK_DIR}/.config" \
+  XDG_DATA_HOME="${WORK_DIR}/.local/share" \
+  XDG_CACHE_HOME="${WORK_DIR}/.cache" \
+  XDG_STATE_HOME="${WORK_DIR}/.local/state" \
+  GIT_CONFIG_GLOBAL="${WORK_DIR}/.config/git/config" \
+  PIP_CONFIG_FILE="${WORK_DIR}/.config/pip/pip.conf" \
+  PIP_CACHE_DIR="${WORK_DIR}/.cache/pip" \
+  UV_CONFIG_FILE="${WORK_DIR}/.config/uv/uv.toml" \
+  UV_CACHE_DIR="${WORK_DIR}/.cache/uv" \
+  CONDARC="${WORK_DIR}/.config/conda/.condarc" \
+  HISTFILE="${WORK_DIR}/.local/state/zsh/history" \
+  PATH="${PERSONAL_PATH}" \
+  "${ZSH_BIN}" -i "$@"

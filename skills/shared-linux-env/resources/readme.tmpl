@@ -1,0 +1,103 @@
+# 个人开发环境使用文档
+
+> **安全说明**：多人共用 `root` 账号时，本方案仅提供**配置隔离**（Shell、Python/Conda/uv、Git、缓存与网络配置互不干扰），**不提供操作系统级权限隔离**。
+
+---
+
+## 1. 启动与退出
+
+```bash
+# 进入个人隔离环境
+{{WORK_DIR}}/start-zsh
+
+# 退出回到原始父 Shell（父 Shell 环境变量保持原样）
+exit
+```
+
+不使用 `start-zsh` 的普通 SSH 登录不会加载任何个人配置。
+
+---
+
+## 2. 目录用途
+
+| 路径 | 用途 |
+| :--- | :--- |
+| `projects/` | 项目代码仓库 |
+| `environments/` | 独立 Python / Conda / uv 环境 |
+| `src/weights/` | 模型权重 |
+| `src/datasets/` | 数据集 |
+| `.local/` | 个人工具（Zsh、Oh My Zsh、Conda、uv、`work-net`） |
+| `.config/` | 个人配置（Zsh、Git、pip、uv、Conda、`work-net`） |
+| `.cache/` | 个人缓存（pip、uv、Conda 包缓存等） |
+
+---
+
+## 3. 常用命令
+
+### 网络管理 (`work-net`)
+
+```bash
+work-net status   # 查看当前网络模式、环境变量与转发隧道状态
+work-net check    # 诊断直连与代理连通性
+work-net test     # 实测官方源与国内镜像（独立临时缓存，Ctrl+C 自动清理）
+work-net direct   # 切换为直连
+work-net proxy    # 检测隧道可用后开启代理（国内镜像按 NO_PROXY 绕过）
+```
+
+### 环境创建与删除
+
+```bash
+# Conda 创建 / 激活 / 删除环境（自动落入 environments/）
+conda create -n <env-name> python=3.11 -y
+conda activate <env-name>
+conda env remove -n <env-name> -y
+
+# uv 创建 / 激活 / 删除虚拟环境
+uv venv {{WORK_DIR}}/environments/<env-name> --python 3.11
+source {{WORK_DIR}}/environments/<env-name>/bin/activate
+rm -rf {{WORK_DIR}}/environments/<env-name>
+```
+
+---
+
+## 4. 本机代理与 SSH 反向转发（如启用）
+
+在本机 `~/.ssh/config` 中配置：
+
+```sshconfig
+Host {{SSH_ALIAS}}
+    RemoteForward {{REMOTE_PROXY_PORT}} 127.0.0.1:{{LOCAL_PROXY_PORT}}
+```
+
+若远端提示代理不可达：
+1. 确认本机代理软件已启动并监听 `127.0.0.1:{{LOCAL_PROXY_PORT}}`。
+2. 确认本次 SSH 连接未出现 `Warning: remote port forwarding failed`。
+3. 如端口被他人占用，更换未占用端口并同步更新 `WORK_NET_PROXY_PORT`，**不要终止他人进程**。
+4. 临时无需代理时执行 `work-net direct`，避免包管理器反复重试失效的 `localhost`。
+
+---
+
+## 5. 配置文件位置
+
+* 入口脚本：`{{WORK_DIR}}/start-zsh`
+* Zsh 配置：`{{WORK_DIR}}/.config/zsh/.zshenv`、`{{WORK_DIR}}/.config/zsh/.zshrc`
+* Git 配置：`{{WORK_DIR}}/.config/git/config`
+* pip / uv / Conda：`{{WORK_DIR}}/.config/pip/pip.conf`、`{{WORK_DIR}}/.config/uv/uv.toml`、`{{WORK_DIR}}/.config/conda/.condarc`
+* 网络配置：`{{WORK_DIR}}/.config/work-net/env.sh`
+
+---
+
+## 6. 实测摘要与目录外依赖
+
+* **实测结果**：（由部署阶段据实填写）
+* **目录外依赖**：（若无则写“无”；若有系统共用二进制如 `/usr/bin/zsh` 或基础库则列出路径与原因）
+
+---
+
+## 7. 回滚方法
+
+本方案未修改 `/root` 或系统默认配置，完整回滚只需两步：
+
+1. 退出个人 Shell（`exit`）。
+2. 如需彻底清理，先确认 `projects/`、`src/` 等数据已备份，再移除相关配置与工具目录（或整目录删除 `{{WORK_DIR}}`）。
+3. 若本机 `~/.ssh/config` 增加了 `RemoteForward`，删除对应行即可。

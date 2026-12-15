@@ -1,0 +1,16 @@
+{
+  "name": "selfdler-agent-skills",
+  "displayName": "SelfDLer Agent Skills",
+  "description": "Personal productivity skills and reusable engineering runbooks for AI coding agents.",
+  "version": "0.1.0",
+  "author": {
+    "name": "SelfDLer",
+    "url": "https://github.com/SelfDLer"
+  },
+  "repository": "https://github.com/SelfDLer/agent-skills",
+  "suggestedPrompts": [
+    "在共享 Linux 服务器上帮我搭建配置隔离的个人开发环境",
+    "基于 templates/skill-template 创建一个新的提效 Skill",
+    "检查并优化当前仓库中已有 Skill 的触发描述和目录结构"
+  ]
+}
